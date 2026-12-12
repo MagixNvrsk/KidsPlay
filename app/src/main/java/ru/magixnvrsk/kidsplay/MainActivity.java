@@ -9,7 +9,7 @@ import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-import ru.magixnvrsk.kidsplay.parental.ParentSettingsActivity;\nimport ru.magixnvrsk.kidsplay.parental.SetupActivity;
+import ru.magixnvrsk.kidsplay.parental.ParentSettingsActivity;\nimport ru.magixnvrsk.kidsplay.parental.SetupActivity;\nimport ru.magixnvrsk.kidsplay.library.LibraryActivity;\nimport ru.magixnvrsk.kidsplay.library.LegacyMediaScanner;
 import ru.magixnvrsk.kidsplay.theme.ThemePalette;
 
 /**
@@ -58,7 +58,7 @@ public class MainActivity extends Activity {
         setContentView(root);
     }
 
-    private void addTile(LinearLayout root, String label) {
+    private void addTile(LinearLayout root, String label, String type) {
         Button tile = new Button(this);
         tile.setText(label);
         tile.setTextSize(24);

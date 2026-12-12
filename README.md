@@ -17,7 +17,7 @@
 
 - `minSdk 13`, `targetSdk 35`, `compileSdk 35`.
 - Java 8 language level; без AndroidX и сторонних медиаплееров.
-- Сборка: `./gradlew assembleDebug` (требуется JDK 17 и Android SDK Platform 35 для используемой линии AGP 8.x).
+- Сборка после установки Gradle 8.9+: `gradle assembleDebug` (требуются JDK 17 и Android SDK Platform 35). В GitHub Actions настроена автоматическая Debug-сборка.
 - На Android 10+ доступ к папкам реализуется через Storage Access Framework; на старых версиях — через legacy storage API с учётом ограничений конкретной прошивки.
 
 > Поддерживаемые форматы и кодеки зависят от версии Android, аппаратной платформы и прошивки устройства: воспроизведение выполняется системными декодерами.

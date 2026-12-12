@@ -62,7 +62,6 @@ public class MainActivity extends Activity {
         Button tile = new Button(this);
         tile.setText(label);
         tile.setTextSize(24);
-        tile.setAllCaps(false);
         tile.setTextColor(palette.tileText);
         tile.setBackgroundColor(palette.tile);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(

@@ -9,7 +9,7 @@ import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-import ru.magixnvrsk.kidsplay.parental.ParentSettingsActivity;
+import ru.magixnvrsk.kidsplay.parental.ParentSettingsActivity;\nimport ru.magixnvrsk.kidsplay.parental.SetupActivity;
 import ru.magixnvrsk.kidsplay.theme.ThemePalette;
 
 /**

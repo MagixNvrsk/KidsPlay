@@ -1,14 +1,19 @@
 package ru.magixnvrsk.kidsplay.parental;
 
-import android.app.Activity;\nimport android.app.ProgressDialog;\nimport android.os.AsyncTask;
+import android.app.Activity;
 import android.app.AlertDialog;
+import android.app.ProgressDialog;
+import android.os.AsyncTask;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.widget.Toast;\nimport ru.magixnvrsk.kidsplay.library.LibraryManager;\nimport ru.magixnvrsk.kidsplay.library.LegacyMediaScanner;
+import android.widget.Toast;
+
+import ru.magixnvrsk.kidsplay.library.LibraryManager;
+import ru.magixnvrsk.kidsplay.library.LegacyMediaScanner;
 
 /** PIN gate for every entry into the parent area. */
 public class ParentSettingsActivity extends Activity {
@@ -16,8 +21,7 @@ public class ParentSettingsActivity extends Activity {
     private static final String FAILS = "pin_failures";
     private static final String LOCK_UNTIL = "pin_lock_until";
 
-    @Override
-    protected void onCreate(Bundle state) {
+    @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
         if (!PinStore.isConfigured(this)) { finish(); return; }
         showPinGate();
@@ -57,11 +61,13 @@ public class ParentSettingsActivity extends Activity {
                 showParentHome();
             } else {
                 int failures = getSharedPreferences(PREFS, MODE_PRIVATE).getInt(FAILS, 0) + 1;
-                android.content.SharedPreferences.Editor edit = getSharedPreferences(PREFS, MODE_PRIVATE)
-                        .edit().putInt(FAILS, failures);
+                android.content.SharedPreferences.Editor edit =
+                        getSharedPreferences(PREFS, MODE_PRIVATE).edit().putInt(FAILS, failures);
                 if (failures >= 5) {
-                    edit.putLong(LOCK_UNTIL, System.currentTimeMillis() + 30000L).putInt(FAILS, 0).apply();
-                    Toast.makeText(this, "Слишком много попыток. Подождите 30 секунд.", Toast.LENGTH_LONG).show();
+                    edit.putLong(LOCK_UNTIL, System.currentTimeMillis() + 30000L)
+                            .putInt(FAILS, 0).apply();
+                    Toast.makeText(this, "Слишком много попыток. Подождите 30 секунд.",
+                            Toast.LENGTH_LONG).show();
                     finish();
                 } else {
                     edit.apply();
@@ -80,6 +86,7 @@ public class ParentSettingsActivity extends Activity {
         title.setText("Настройки для родителей");
         title.setTextSize(26);
         root.addView(title);
+
         Button boys = new Button(this);
         boys.setText("Тема: Мальчики");
         boys.setOnClickListener(v -> setTheme("boys"));
@@ -88,7 +95,13 @@ public class ParentSettingsActivity extends Activity {
         girls.setText("Тема: Девочки");
         girls.setOnClickListener(v -> setTheme("girls"));
         root.addView(girls);
-        Button refresh = new Button(this);\n        refresh.setText("Обновить библиотеку");\n        refresh.setOnClickListener(v -> refreshLibrary());\n        root.addView(refresh);\n\n        Button changePin = new Button(this);
+
+        Button refresh = new Button(this);
+        refresh.setText("Обновить библиотеку");
+        refresh.setOnClickListener(v -> refreshLibrary());
+        root.addView(refresh);
+
+        Button changePin = new Button(this);
         changePin.setText("Сменить PIN");
         changePin.setOnClickListener(v -> changePin());
         root.addView(changePin);
@@ -99,9 +112,35 @@ public class ParentSettingsActivity extends Activity {
         setContentView(root);
     }
 
-    private void refreshLibrary() {\n        ProgressDialog dialog = new ProgressDialog(this);\n        dialog.setMessage("Сканирование папок…");\n        dialog.setCancelable(false);\n        new AsyncTask<Void, Void, int[]>() {\n            @Override protected void onPreExecute() { dialog.show(); }\n            @Override protected int[] doInBackground(Void... unused) {\n                int[] counts = new int[3];\n                String[] types = {LegacyMediaScanner.VIDEO, LegacyMediaScanner.AUDIO, LegacyMediaScanner.PHOTO};\n                for (int i = 0; i < types.length; i++) {\n                    try { counts[i] = LibraryManager.refresh(ParentSettingsActivity.this, types[i]); }\n                    catch (Exception ignored) { counts[i] = -1; }\n                }\n                return counts;\n            }\n            @Override protected void onPostExecute(int[] counts) {\n                if (dialog.isShowing()) dialog.dismiss();\n                Toast.makeText(ParentSettingsActivity.this,\n                        "Найдено: видео " + counts[0] + ", музыка " + counts[1] + ", фото " + counts[2],\n                        Toast.LENGTH_LONG).show();\n            }\n        }.execute();\n    }\n\n    private void setTheme(String value) {
+    private void refreshLibrary() {
+        ProgressDialog dialog = new ProgressDialog(this);
+        dialog.setMessage("Сканирование папок…");
+        dialog.setCancelable(false);
+        new AsyncTask<Void, Void, int[]>() {
+            @Override protected void onPreExecute() { dialog.show(); }
+            @Override protected int[] doInBackground(Void... unused) {
+                int[] counts = new int[3];
+                String[] types = {LegacyMediaScanner.VIDEO,
+                        LegacyMediaScanner.AUDIO, LegacyMediaScanner.PHOTO};
+                for (int i = 0; i < types.length; i++) {
+                    try { counts[i] = LibraryManager.refresh(ParentSettingsActivity.this, types[i]); }
+                    catch (Exception ignored) { counts[i] = -1; }
+                }
+                return counts;
+            }
+            @Override protected void onPostExecute(int[] counts) {
+                if (dialog.isShowing()) dialog.dismiss();
+                Toast.makeText(ParentSettingsActivity.this,
+                        "Найдено: видео " + counts[0] + ", музыка " + counts[1]
+                                + ", фото " + counts[2], Toast.LENGTH_LONG).show();
+            }
+        }.execute();
+    }
+
+    private void setTheme(String value) {
         getSharedPreferences(PREFS, MODE_PRIVATE).edit().putString("theme", value).apply();
-        Toast.makeText(this, "Тема изменена. Она применится на главном экране.", Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, "Тема изменена. Она применится на главном экране.",
+                Toast.LENGTH_SHORT).show();
     }
 
     private void changePin() {
@@ -112,7 +151,8 @@ public class ParentSettingsActivity extends Activity {
                 .setPositiveButton("Сохранить", (dialog, which) -> {
                     if (PinStore.setPin(this, field.getText().toString()))
                         Toast.makeText(this, "PIN изменён", Toast.LENGTH_SHORT).show();
-                    else Toast.makeText(this, "Введите ровно четыре цифры", Toast.LENGTH_LONG).show();
+                    else Toast.makeText(this, "Введите ровно четыре цифры",
+                            Toast.LENGTH_LONG).show();
                 }).setNegativeButton("Отмена", null).show();
     }
 

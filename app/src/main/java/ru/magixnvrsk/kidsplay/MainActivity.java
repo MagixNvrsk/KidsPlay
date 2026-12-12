@@ -9,18 +9,24 @@ import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-import ru.magixnvrsk.kidsplay.parental.ParentSettingsActivity;\nimport ru.magixnvrsk.kidsplay.parental.SetupActivity;\nimport ru.magixnvrsk.kidsplay.library.LibraryActivity;\nimport ru.magixnvrsk.kidsplay.library.LegacyMediaScanner;
+import ru.magixnvrsk.kidsplay.library.LibraryActivity;
+import ru.magixnvrsk.kidsplay.library.LegacyMediaScanner;
+import ru.magixnvrsk.kidsplay.parental.ParentSettingsActivity;
+import ru.magixnvrsk.kidsplay.parental.SetupActivity;
 import ru.magixnvrsk.kidsplay.theme.ThemePalette;
 
-/**
- * Initial KidsPlay launcher screen. Kept platform-native for API 13 compatibility.
- */
+/** KidsPlay launcher screen, implemented with platform widgets for API 13. */
 public class MainActivity extends Activity {
     private ThemePalette palette;
 
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
+    @Override protected void onCreate(Bundle state) {
+        super.onCreate(state);
+        if (!getSharedPreferences("kidsplay_settings", MODE_PRIVATE)
+                .getBoolean("setup_complete", false)) {
+            startActivity(new Intent(this, SetupActivity.class));
+            finish();
+            return;
+        }
         palette = ThemePalette.fromPreferences(this);
         showHome();
     }
@@ -37,24 +43,18 @@ public class MainActivity extends Activity {
         title.setTextColor(palette.foreground);
         title.setTextSize(30);
         title.setGravity(Gravity.CENTER);
-        root.addView(title, new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, dp(76)));
+        root.addView(title, new LinearLayout.LayoutParams(-1, dp(76)));
 
-        addTile(root, "▶   Видео");
-        addTile(root, "♫   Музыка");
-        addTile(root, "▣   Фото");
+        addTile(root, "▶   Видео", LegacyMediaScanner.VIDEO);
+        addTile(root, "♫   Музыка", LegacyMediaScanner.AUDIO);
+        addTile(root, "▣   Фото", LegacyMediaScanner.PHOTO);
 
         Button parent = new Button(this);
         parent.setText("Родителям");
         parent.setTextSize(18);
-        parent.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View view) {
-                startActivity(new Intent(MainActivity.this, ParentSettingsActivity.class));
-            }
-        });
-        root.addView(parent, new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, dp(64)));
-
+        parent.setOnClickListener(v ->
+                startActivity(new Intent(MainActivity.this, ParentSettingsActivity.class)));
+        root.addView(parent, new LinearLayout.LayoutParams(-1, dp(64)));
         setContentView(root);
     }
 
@@ -64,12 +64,14 @@ public class MainActivity extends Activity {
         tile.setTextSize(24);
         tile.setTextColor(palette.tileText);
         tile.setBackgroundColor(palette.tile);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, dp(88));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, dp(88));
         lp.setMargins(0, dp(8), 0, dp(8));
         root.addView(tile, lp);
-        // Navigation to each library is added with the library-scan stage.
-        tile.setEnabled(false);
+        tile.setOnClickListener(v -> {
+            Intent intent = new Intent(MainActivity.this, LibraryActivity.class);
+            intent.putExtra("media_type", type);
+            startActivity(intent);
+        });
     }
 
     private int dp(float value) {
